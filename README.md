@@ -1,265 +1,247 @@
-# College Backend
+# College Student Management Backend
 
-A beginner-friendly REST API project built with Node.js, Express.js, and MongoDB for managing college student data.
+A beginner-friendly REST API built using Node.js, Express.js and MongoDB. This project demonstrates database connectivity, layered backend architecture, student registration, data retrieval, input validation and error handling.
 
-## Technologies Used
+## Features
 
-- Node.js and npm
-- Express.js
-- MongoDB Community Server
-- MongoDB Compass
-- dotenv
-- Visual Studio Code
+- Connect to MongoDB using the native MongoDB driver.
+- Create students and retrieve all students.
+- Validate incoming student details using middleware.
+- Normalize email addresses and prevent duplicate emails using a unique index.
+- Return appropriate HTTP status codes.
+- Store database credentials in environment variables.
 
-## Core Concepts
+## Technology Stack
 
-### Frontend vs Backend
-The frontend is the user-facing interface. The backend receives requests, applies application logic, communicates with the database, and returns responses. This project focuses on the backend.
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | Backend framework and REST API routing |
+| MongoDB | NoSQL document database |
+| MongoDB Node.js Driver | Database connectivity and queries |
+| dotenv | Environment variable configuration |
+| Postman | API testing |
+| MongoDB Compass (optional) | Database visualization |
 
-### Node.js and npm
-Node.js is a JavaScript runtime that allows JavaScript to execute outside a browser. npm is a package manager used to install dependencies. `npm init -y` creates a `package.json` with default settings, while `npm install` installs dependencies.
-
-### Express.js and REST APIs
-Express is a Node.js web framework used to define HTTP routes and handle requests and responses. A REST API exposes resources through URLs and HTTP methods. In this project, `GET /students` retrieves student records as JSON. POST, PUT/PATCH and DELETE can be used for creating, updating and deleting records in future extensions; they are not implemented here.
-
-### MongoDB and MongoDB Compass
-MongoDB is a NoSQL document database. It stores BSON documents (similar to JSON objects) in collections within databases. Each document normally has a unique `_id`. Here, `college` is the database and `students` is the collection. MongoDB Community Server stores and serves the data; Compass is a graphical client for viewing and managing it, not the database server itself.
-
-### MongoDB Node.js Driver
-The `mongodb` package allows Node.js to communicate with MongoDB. `MongoClient` creates a client, `connect()` establishes connectivity, `client.db("college")` selects the database, and `find({}).toArray()` retrieves all documents from a collection.
-
-### Environment Variables and dotenv
-Environment variables separate configuration from application code. The `.env` file stores values such as `MONGODB_URI` and `PORT`. `require("dotenv").config()` loads them into `process.env`. Do not commit `.env` to GitHub, particularly when it contains credentials.
-
-### Localhost and Ports
-`localhost` refers to the local computer. MongoDB uses port `27017` by default; the Express application in this project uses port `5000`. They are separate services. The MongoDB URI is `mongodb://localhost:27017`, while the HTTP API URL is `http://localhost:5000/students`.
-
-### Asynchronous JavaScript and Error Handling
-Database operations take time. `async` and `await` allow the application to wait for promises without blocking the JavaScript event loop. `try...catch` handles errors in the route. The server starts after the database connection succeeds. HTTP status `200` indicates success and `500` indicates a server-side error.
-
-### Request–Response Flow
+## Project Structure
 
 ```text
-Browser / API Client
-        | GET /students
-        v
-Node.js + Express (port 5000)
-        | MongoDB driver
-        v
-MongoDB Server (port 27017)
-        | college.students
-        v
-Student documents returned to Express
-        | JSON response
-        v
-Browser / API Client
+college-backend/
+├── config/
+│   └── db.js
+├── controllers/
+│   └── studentController.js
+├── middleware/
+│   └── validateStudent.js
+├── models/
+│   └── studentModel.js
+├── routes/
+│   └── studentRoutes.js
+├── services/
+│   └── studentService.js
+├── server.js
+├── .env
+├── .gitignore
+├── package.json
+└── package-lock.json
 ```
 
-MongoDB Compass connects separately to the same MongoDB server to inspect or modify documents.
+| File | Responsibility |
+|---|---|
+| `server.js` | Loads environment variables, registers routes, connects to MongoDB and starts the server. |
+| `config/db.js` | Manages the database connection and unique email index. |
+| `routes/studentRoutes.js` | Maps HTTP endpoints to controller functions. |
+| `middleware/validateStudent.js` | Validates student input before the controller runs. |
+| `controllers/studentController.js` | Handles requests, responses and HTTP errors. |
+| `services/studentService.js` | Implements business logic and duplicate email checking. |
+| `models/studentModel.js` | Executes MongoDB queries. |
 
-### Project Learning Outcomes
-- Understand how a backend server and a database communicate.
-- Create HTTP routes and return JSON responses.
-- Configure a local database connection using environment variables.
-- Understand the difference between a database server and its graphical client.
-- Learn the basic structure of a Node.js project and safe GitHub practices.
+## Installation and Setup
 
-## 1. Install Node.js
+### 1. Prerequisites
 
-Download and install the LTS version from [nodejs.org](https://nodejs.org/).
+- Node.js and npm (developed using Node.js v22.21.0).
+- A running local MongoDB server or a MongoDB Atlas cluster.
+- Postman or another HTTP client for testing.
 
-Verify the installation in the VS Code terminal or Command Prompt:
+### 2. Install dependencies
 
-```bash
-node -v
-npm -v
+Open a terminal in the project directory:
+
+```cmd
+cd /d D:\college-backend
+npm install
 ```
 
-## 2. Initialize the Project
+If starting from scratch without a package.json file:
 
-```bash
-mkdir college-backend
-cd college-backend
+```cmd
 npm init -y
-npm install express
-```
-
-Open the project folder in Visual Studio Code.
-
-## 3. Create a Basic Express Server
-
-Create `server.js` in the project root:
-
-```javascript
-const express = require("express");
-const app = express();
-
-app.get("/", (req, res) => {
-  res.send("Backend is running");
-});
-
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
-});
-```
-
-Run the server:
-
-```bash
-node server.js
-```
-
-Open http://localhost:5000 in a browser. Expected response: `Backend is running`.
-
-Stop the server with `Ctrl+C` before continuing.
-
-## 4. Set Up MongoDB Compass
-
-1. Install MongoDB Community Server and MongoDB Compass from [mongodb.com](https://www.mongodb.com/try/download/community).
-2. Ensure the MongoDB service is running.
-3. Open MongoDB Compass and create a new connection using `mongodb://localhost:27017`.
-4. Click **Connect**.
-5. Create a database named `college` and a collection named `students`.
-6. Open the collection and select **Add Data > Insert Document**.
-7. Insert the following sample document:
-
-```json
-{
-  "name": "Ravi",
-  "rollNo": 101,
-  "branch": "CSE"
-}
-```
-
-MongoDB Compass is a graphical interface for managing the database; MongoDB Server stores the data.
-
-## 5. Install Backend Dependencies
-
-In VS Code, select **Terminal > New Terminal** and run:
-
-```bash
 npm install express mongodb dotenv
 ```
 
-## 6. Configure Environment Variables
+### 3. Configure environment variables
 
-Create a file named `.env` in the project root using the VS Code Explorer. Add the following content and save it:
+Create a `.env` file in the project root. For local MongoDB:
 
 ```env
-MONGODB_URI=mongodb://localhost:27017
 PORT=5000
+MONGODB_URI=mongodb://localhost:27017
 ```
 
-- `27017` is the default MongoDB port.
-- `5000` is the Express server port.
-- Environment variables belong in the `.env` file, not directly in Command Prompt.
+For MongoDB Atlas, replace the URI with the actual connection string from Atlas and configure database user permissions and network access.
 
-## 7. Connect Express to MongoDB
+Never commit real credentials. Add the following to `.gitignore`:
 
-Replace the basic `server.js` code with the following implementation:
-
-```javascript
-require("dotenv").config();
-
-const express = require("express");
-const { MongoClient } = require("mongodb");
-
-const app = express();
-app.use(express.json());
-
-const client = new MongoClient(process.env.MONGODB_URI);
-
-async function startServer() {
-  await client.connect();
-  const db = client.db("college");
-  console.log("MongoDB connected");
-
-  app.get("/", (req, res) => {
-    res.send("Backend is running");
-  });
-
-  app.get("/students", async (req, res) => {
-    try {
-      const students = await db.collection("students").find({}).toArray();
-      res.json(students);
-    } catch (error) {
-      console.error(error);
-      res.status(500).json({ error: "Unable to retrieve students" });
-    }
-  });
-
-  const port = process.env.PORT || 5000;
-  app.listen(port, () => {
-    console.log(`Server running on port ${port}`);
-  });
-}
-
-startServer().catch(console.error);
+```gitignore
+node_modules/
+.env
+*.log
 ```
 
-## 8. Run and Test the Backend
+### 4. Start the server
 
-```bash
+```cmd
 node server.js
 ```
 
-Expected terminal output:
+Confirmed startup output:
 
 ```text
 MongoDB connected
 Server running on port 5000
 ```
 
-### API Endpoints
+Keep the terminal open while testing. Press `Ctrl+C` to stop the server.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/` | Check whether the backend is running |
-| GET | `/students` | Retrieve all student documents |
+## Database Design
 
-Open http://localhost:5000/students to view student data in JSON format. MongoDB automatically generates an `_id` for each document. An empty collection returns `[]`.
+- Database: `college`
+- Collection: `students`
 
-## 9. Project Structure
+Example student document (illustrative values):
 
-```text
-college-backend/
-├── node_modules/
-├── .env
-├── .env.example
-├── .gitignore
-├── package.json
-├── package-lock.json
-├── server.js
-└── README.md
+```json
+{
+  "_id": "507f1f77bcf86cd799439011",
+  "name": "Ravi",
+  "email": "ravi@example.com",
+  "age": 21,
+  "department": "CSE",
+  "createdAt": "2026-11-26T16:30:00.000Z"
+}
 ```
 
-## 10. Prepare for GitHub
+MongoDB stores `_id` as an ObjectId and `createdAt` as a BSON date in this implementation. They are represented as strings in the JSON response. Email is normalized and must be unique.
 
-Create a `.gitignore` file containing:
+## API Documentation
 
-```gitignore
-node_modules/
-.env
+Base URL: `http://localhost:5000`
+
+| Method | Endpoint | Description | Expected success status |
+|---|---|---|---|
+| GET | `/` | Check server status | 200 OK |
+| GET | `/students` | Retrieve all students | 200 OK |
+| POST | `/students` | Create a student | 201 Created |
+
+### GET /students
+
+Open http://localhost:5000/students in a browser or send a GET request in Postman. An empty collection returns `[]`.
+
+### POST /students
+
+In Postman, select POST, enter `http://localhost:5000/students`, then choose Body → raw → JSON. Send:
+
+```json
+{
+  "name": "Ravi",
+  "email": "ravi@example.com",
+  "age": 21,
+  "department": "CSE"
+}
 ```
 
-Create a `.env.example` file containing the local configuration template:
+Header: `Content-Type: application/json`
 
-```env
-MONGODB_URI=mongodb://localhost:27017
-PORT=5000
+Expected response: `201 Created`, with the message `Student created successfully` and the created student in the `data` property.
+
+### Error Responses
+
+| Status | Meaning |
+|---|---|
+| 400 Bad Request | Invalid name, email, age or department |
+| 409 Conflict | Email already exists |
+| 500 Internal Server Error | Unexpected server or database error |
+
+## Request Execution Flow
+
+```mermaid
+flowchart TD
+    A[Client / Postman] --> B[Express server]
+    B --> C[Student routes]
+    C --> D[Validation middleware - POST only]
+    D --> E[Controller]
+    E --> F[Service / Business logic]
+    F --> G[Model / Database queries]
+    G --> H[Database connection]
+    H --> I[(MongoDB)]
 ```
 
-Never commit real credentials or private database connection strings. After cloning the repository, run `npm install`, create `.env` using `.env.example`, start MongoDB, and run `node server.js`.
+The database result travels back through the model, service and controller. The controller sends the HTTP response to the client. GET requests bypass student input validation.
+
+## Testing Checklist
+
+- [x] JavaScript syntax checks passed.
+- [x] MongoDB connection established.
+- [x] Express server started on port 5000.
+- [ ] GET `/` returns the server status.
+- [ ] GET `/students` returns a JSON array.
+- [ ] POST `/students` creates a student (201).
+- [ ] Duplicate email returns 409.
+- [ ] Negative age returns 400.
+- [ ] Verify the saved document in MongoDB Compass or Atlas.
 
 ## Troubleshooting
 
-| Issue | Solution |
-| --- | --- |
-| `MONGODB_URI is not recognized` | Put the variable inside `.env`, not in CMD. |
-| MongoDB connection refused | Check that MongoDB Server is running. If needed, use `mongodb://127.0.0.1:27017`. |
-| Missing module | Run `npm install` in the project directory. |
-| Port already in use | Stop the previous server or change `PORT` in `.env`. |
+| Error | Solution |
+|---|---|
+| Cannot find module `server.js` | Verify the working directory and filename. |
+| `modules is not defined` | Use `module.exports`, not `modules.exports`. |
+| Cannot find module `studentService` | Ensure the filename is `studentService.js` and matches the import. |
+| `await is only valid in async functions` | Check the `async` keyword and curly brackets. |
+| Cannot find module `./config/db` | Check relative paths. From `server.js` use `./config/db`; from the model use `../config/db`. The service imports the model. |
+| dotenv loads twice | Load dotenv once at the beginning of `server.js`. |
+| MongoDB connection refused | Check the MongoDB server, connection URI and network access. |
+| Unique index creation fails | Check for existing duplicate email values before creating the index. |
 
-## Project Status
+To check syntax without executing a file:
 
-This is an in-progress learning project. The setup covers a basic Express server, local MongoDB configuration, and a student retrieval endpoint. Database connectivity and API responses should be verified locally. Create, update, and delete endpoints are not implemented in this example.
+```cmd
+node --check services/studentService.js
+```
+
+## Key Concepts Learned
+
+- **Database Connection:** A communication link that allows an application to interact with a database.
+- **REST API:** An API following REST architectural constraints to provide access to resources.
+- **CRUD:** Create, Read, Update and Delete operations on data.
+- **Middleware:** A function that participates in the request-response cycle and can pass control to the next handler.
+- **Business Logic:** Rules that determine how an application processes data and performs operations.
+- **Environment Variable:** A named configuration value available to a running process.
+- **Async/Await:** JavaScript syntax for working with Promises in asynchronous code.
+- **Unique Index:** A database index that prevents duplicate indexed values across documents.
+- **API Testing:** The process of verifying API behavior, responses and error handling.
+
+## Current Status and Future Improvements
+
+The backend startup and MongoDB connection have been confirmed. API endpoint behavior and data persistence have not yet been verified. This learning project currently implements Create and Read only.
+
+Future improvements:
+
+- Update and Delete endpoints.
+- Authentication and authorization.
+- Pagination and filtering.
+- Automated tests and centralized error handling.
+- Frontend integration and deployment.
+
+This project is intended for local learning and is not yet production-ready.
